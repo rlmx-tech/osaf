@@ -31,7 +31,9 @@ citations rather than creating near-copies.
 
 Nor does it publish anything that may already be on record: an incident within
 100 km and 10 days, or, when either side has no coordinates, in the same
-country within 10 days. The same test applies between candidates in one run.
+country within 10 days. Within one country, two records that both name a
+state must name the same one: in 2026-12 an undated-place Tennessee record
+held two Hawaii bites. The same test applies between candidates in one run.
 submit_incident's own duplicate check needs the exact date and 150 m, and
 syndicated coverage rarely agrees that closely. Replayed against the 91
 candidates the dry run passed between 2026-09-11 and 09-23, that check alone
@@ -119,6 +121,7 @@ class Place:
 
     incident_date: date
     country: str
+    state: str
     latitude: float | None
     longitude: float | None
 
@@ -133,6 +136,7 @@ class Place:
         return cls(
             incident_date=date.fromisoformat(str(payload["incident_date"])),
             country=str(payload.get("country") or "").strip().lower(),
+            state=str(payload.get("state_province") or "").strip().lower(),
             latitude=float(lat) if lat is not None and lon is not None else None,
             longitude=float(lon) if lat is not None and lon is not None else None,
         )
@@ -151,7 +155,9 @@ def may_be_same_event(a: Place, b: Place) -> bool:
         return False
     if a.has_point and b.has_point:
         return _distance_m(a, b) <= NEARBY_RADIUS_M
-    return bool(a.country) and a.country == b.country
+    if not a.country or a.country != b.country:
+        return False
+    return not (a.state and b.state) or a.state == b.state
 
 
 async def _nearby_incident(db: AsyncSession, place: Place) -> str | None:
@@ -163,6 +169,11 @@ async def _nearby_incident(db: AsyncSession, place: Place) -> str | None:
         ),
     ]
     same_country = func.lower(Incident.country) == place.country
+    if place.state:
+        record_state = func.lower(func.trim(Incident.state_province))
+        same_country = same_country & (
+            Incident.state_province.is_(None) | (record_state == "") | (record_state == place.state)
+        )
     if place.has_point:
         point = cast(point_from_coords(place.longitude, place.latitude), Geography)
         where = or_(

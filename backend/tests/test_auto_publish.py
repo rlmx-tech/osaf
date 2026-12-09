@@ -616,12 +616,14 @@ class TestAutoPublisherAccount:
 
 
 async def _on_record(db, *, case="OSAF-2026-0001", incident_date="2026-09-07",
-                     lat=-33.92, lon=151.26, country="Australia", status="verified"):
+                     lat=-33.92, lon=151.26, country="Australia", status="verified",
+                     state=None):
     db.add(Incident(
         case_number=case,
         incident_date=datetime.fromisoformat(incident_date).date(),
         location_description="Coogee Beach, Sydney",
         country=country,
+        state_province=state,
         classification="unprovoked",
         coordinates=point_from_coords(lon, lat) if lat is not None else None,
         verification_status=status,
@@ -704,6 +706,37 @@ class TestNothingAlreadyOnRecord:
         await _on_record(db, country="New Zealand", lat=None)
         candidate = await _candidate(db, payload=_at(latitude=None, longitude=None))
         assert await _eligible_ids(db) == {candidate.id}
+
+    @pytest.mark.asyncio
+    async def test_without_coordinates_another_state_is_different(self, db):
+        # 2026-12: a dog chewing a preserved dogfish in Tennessee (no coordinates)
+        # held two DLNR bites in Hawaii because both were "United States".
+        await _on_record(db, country="United States", state="Tennessee", lat=None)
+        candidate = await _candidate(db, payload=_at(
+            country="United States", state_province="Hawaii", latitude=21.1, longitude=-157.0))
+        assert await _eligible_ids(db) == {candidate.id}
+
+    @pytest.mark.asyncio
+    async def test_state_comparison_ignores_case_and_spacing(self, db):
+        await _on_record(db, country="United States", state="Hawaii", lat=None)
+        await _candidate(db, payload=_at(
+            country="United States", state_province=" hawaii ", latitude=None, longitude=None))
+        assert await _eligible_ids(db) == set()
+
+    @pytest.mark.asyncio
+    async def test_a_missing_state_still_falls_back_to_country(self, db):
+        await _on_record(db, country="United States", state=None, lat=None)
+        await _candidate(db, payload=_at(
+            country="United States", state_province="Hawaii", latitude=None, longitude=None))
+        assert await _eligible_ids(db) == set()
+
+    @pytest.mark.asyncio
+    async def test_in_one_run_another_state_is_a_different_event(self, db):
+        first = await _candidate(db, source_url="https://example.com/a", payload=_at(
+            country="United States", state_province="Hawaii", latitude=None, longitude=None))
+        second = await _candidate(db, source_url="https://example.com/b", payload=_at(
+            country="United States", state_province="Florida", latitude=None, longitude=None))
+        assert await _eligible_ids(db) == {first.id, second.id}
 
     @pytest.mark.asyncio
     async def test_two_reports_of_one_event_in_one_run_publish_once(self, db):
