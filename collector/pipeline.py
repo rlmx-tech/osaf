@@ -49,7 +49,8 @@ def has_promotable_body(raw: RawItem) -> bool:
     list of *related headlines* running 470-860 characters — long enough to
     clear any floor, and containing no article whatsoever. Pollers that carry
     their own text rather than a link (Reddit, YouTube, the tracker) set no flag
-    and are judged on the text alone.
+    and are judged on the text alone. Official records (the DLNR table) are
+    short by nature and pass on extra["official_record"].
 
     Markup is then stripped, because tags are not prose, and the title is
     removed, because aggregator stubs are the headline repeated and counting raw
@@ -60,6 +61,12 @@ def has_promotable_body(raw: RawItem) -> bool:
     """
     if (raw.extra or {}).get("has_article_body") is False:
         return False
+
+    # An official incident record (a government table row) is short by nature
+    # but is the report itself, not a pointer to one. `is True`, as elsewhere:
+    # only a poller that built the record sets it.
+    if (raw.extra or {}).get("official_record") is True:
+        return bool((raw.content or "").strip())
 
     content = _HTML_TAG.sub(" ", raw.content or "").strip()
     if not content:

@@ -56,3 +56,6 @@ uv.lock
 # Server-side database dumps and .env snapshots taken before risky operations
 # on the VPS checkout. Never commit them.
 backups/
+
+# Reviewer backtest exports hold victim names from production
+reviewer/data/

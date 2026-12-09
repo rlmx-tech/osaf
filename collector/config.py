@@ -54,6 +54,10 @@ class Settings(BaseSettings):
     shadow_ollama_model: str = ""
 
     # Reddit (asyncpraw)
+    # Reddit closed its anonymous RSS feeds on 2026-11-13: every path answers 404
+    # with an empty Atom feed titled "Not Found", and .json answers 403. The poller
+    # stays off until there is approved API access to point it at.
+    reddit_enabled: bool = False
     reddit_client_id: str = ""
     reddit_client_secret: str = ""
     reddit_user_agent: str = "OSAF-Collector/0.1 (shark incident aggregator)"
@@ -64,6 +68,11 @@ class Settings(BaseSettings):
     news_interval: int = 600          # 10 min
     tracker_interval: int = 1800      # 30 min
     gdelt_interval: int = 1800        # 30 min
+    dlnr_interval: int = 21600        # 6 h; the table changes a few times a month
+
+    # Hawaii DLNR: rows older than this are left alone. 120 days covers a season
+    # of late additions without replaying the table's history into review.
+    dlnr_lookback_days: int = 120
 
     # GDELT document API
     gdelt_max_records: int = 75       # per query; GDELT's ceiling is 250

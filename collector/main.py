@@ -14,6 +14,7 @@ from collector.extractor import check_model_available
 from collector.news_client import NewsClient
 from collector.pipeline import process_items
 from collector.pollers.base import BasePoller
+from collector.pollers.dlnr import DlnrPoller
 from collector.pollers.gdelt import GdeltPoller
 from collector.pollers.news import NewsPoller
 from collector.pollers.reddit import RedditPoller
@@ -41,9 +42,13 @@ class Scheduler:
             (GdeltPoller(), settings.gdelt_interval),
             (NewsPoller(), settings.news_interval),
             (YouTubePoller(), settings.youtube_interval),
-            (RedditPoller(), settings.reddit_interval),
             (TrackerPoller(), settings.tracker_interval),
+            (DlnrPoller(), settings.dlnr_interval),
         ]
+        if settings.reddit_enabled:
+            self._pollers.append((RedditPoller(), settings.reddit_interval))
+        else:
+            logger.info("scheduler: reddit poller disabled (COLLECTOR_REDDIT_ENABLED unset)")
 
     async def _poll_loop(self, poller: BasePoller, interval: int) -> None:
         """Run a single poller on a loop."""
