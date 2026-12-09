@@ -45,9 +45,14 @@ class Settings(BaseSettings):
 
     @property
     def database_url_sync(self) -> str:
-        """Sync URL for Alembic migrations."""
+        """Sync URL for Alembic migrations.
+
+        The driver is named because the default is not stable: SQLAlchemy 2.1 made
+        psycopg 3 the default for a bare postgresql:// URL, while the image ships
+        psycopg2. A rebuild that pulled 2.1 broke `alembic upgrade` on 2026-12-09.
+        """
         return (
-            f"postgresql://{self.postgres_user}:{self.postgres_password}"
+            f"postgresql+psycopg2://{self.postgres_user}:{self.postgres_password}"
             f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
         )
 
