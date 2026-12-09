@@ -12,15 +12,22 @@ REJECT = "reject"
 ESCALATE = "escalate"
 
 
-def action_for(verdict: str, payload: dict) -> str:
+def action_for(
+    verdict: str, payload: dict, *, event_type: str = "attack", closure_or_warning: bool = False
+) -> str:
     """Map a validated verdict to publish, reject or escalate.
 
-    Default: rejections run unattended, because a wrong reject leaves the event out until
-    another outlet covers it. A new fatality goes to a person, because a wrong publish puts
-    a death that never happened on a public record.
+    Rejections run unattended, fatal ones included, because a wrong reject leaves the event
+    out until another outlet covers it. A new fatality goes to a person, because a wrong
+    publish puts a death that never happened on a public record.
+
+    A new sighting is published only when it closed a beach or drew an official warning
+    (Russ, 2026-12-09). His past sighting decisions were inconsistent; this is the bar.
     """
     if verdict in (DUPLICATE, RETROSPECTIVE, NOT_AN_ENCOUNTER):
         return REJECT
+    if verdict == NEW and event_type == "sighting":
+        return PUBLISH if closure_or_warning else REJECT
     if verdict == NEW:
         return ESCALATE if payload.get("fatal") is True else PUBLISH
     if verdict == UNSURE:

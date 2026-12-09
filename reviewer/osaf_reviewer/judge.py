@@ -9,6 +9,7 @@ actually offered. Anything that fails those checks becomes `unsure`, which goes 
 
 import json
 import logging
+import re
 import time
 import urllib.request
 from dataclasses import dataclass
@@ -25,6 +26,10 @@ VERDICTS = frozenset({NEW, DUPLICATE, RETROSPECTIVE, NOT_AN_ENCOUNTER, UNSURE})
 MAX_BODY_CHARS = 5000
 REQUEST_TIMEOUT_S = 600
 RETRIES = 1
+# A blank or non-JSON reply is a model hiccup, not a judgement; one more ask clears most.
+BLANK_REPLY_RETRIES = 1
+# The model sometimes writes "OSAFF-2026-6644"; the number is what matters.
+_CASE = re.compile(r"^OSA+F+-(\d{4})-(\d+)$", re.IGNORECASE)
 
 SYSTEM_PROMPT = """You review news items for OSAF, a public database of shark encounters with people.
 Your job is the check an editor does before an item is published. Decide which ONE of these
@@ -56,12 +61,16 @@ Rules:
   article text.
 - For duplicate, set matched_case to a case number from the OSAF list. For retrospective, cite
   the web result number or case number that shows the original event.
+- Set closure_or_warning to true only if the article says a beach or stretch of water was
+  closed, swimmers were ordered out, or an authority (lifeguards, police, council, parks or
+  wildlife officials) issued a warning, because of this encounter. Otherwise false.
 - If the evidence is thin or conflicting, answer unsure. A wrong "new" puts a false incident
   on a public record; a wrong "unsure" only costs a person a minute.
 
 Reply with JSON only:
 {"verdict": "...", "matched_case": "OSAF-YYYY-NNNN or null",
  "cited_web_results": [numbers], "event_date": "YYYY-MM-DD or null",
+ "closure_or_warning": true or false,
  "reason": "one or two sentences naming the evidence"}"""
 
 
@@ -74,6 +83,7 @@ class Verdict:
     reason: str
     downgraded: str | None = None
     raw: str = ""
+    closure_or_warning: bool = False
 
 
 def _article_block(candidate: dict) -> str:
@@ -134,6 +144,14 @@ def _as_ints(value) -> tuple[int, ...]:
     return tuple(v for v in value if isinstance(v, int) and not isinstance(v, bool))
 
 
+def _case_number(value) -> str | None:
+    """A cited case number in canonical form, or None for no case."""
+    if not isinstance(value, str) or value.strip().lower() in ("", "null", "none"):
+        return None
+    match = _CASE.match(value.strip())
+    return f"OSAF-{match.group(1)}-{match.group(2)}" if match else value.strip()
+
+
 def validate(raw: str, offered_cases: set[str], hit_count: int) -> Verdict:
     """Parse the model's reply and downgrade anything the evidence doesn't support."""
     try:
@@ -145,13 +163,14 @@ def validate(raw: str, offered_cases: set[str], hit_count: int) -> Verdict:
 
     verdict = str(data.get("verdict", "")).strip().lower()
     case = data.get("matched_case")
-    case = case.strip() if isinstance(case, str) and case.strip().lower() not in ("", "null", "none") else None
+    case = _case_number(case)
     cited = tuple(n for n in _as_ints(data.get("cited_web_results")) if 1 <= n <= hit_count)
     event_date = data.get("event_date") if isinstance(data.get("event_date"), str) else None
     reason = str(data.get("reason", ""))[:600]
+    closure = data.get("closure_or_warning") is True
 
     def out(v: str, downgraded: str | None = None) -> Verdict:
-        return Verdict(v, case, cited, event_date, reason, downgraded, raw)
+        return Verdict(v, case, cited, event_date, reason, downgraded, raw, closure)
 
     if verdict not in VERDICTS:
         return out(UNSURE, f"unknown verdict {verdict!r}")
@@ -196,6 +215,11 @@ class ModelClient:
 
 
 def judge(client: ModelClient, candidate: dict, matches: list[dict], hits: list[dict]) -> Verdict:
-    raw = client.chat(SYSTEM_PROMPT, build_prompt(candidate, matches, hits))
+    prompt = build_prompt(candidate, matches, hits)
     offered = {m["incident"]["case_number"] for m in matches}
-    return validate(raw, offered, len(hits))
+    for attempt in range(BLANK_REPLY_RETRIES + 1):
+        verdict = validate(client.chat(SYSTEM_PROMPT, prompt), offered, len(hits))
+        if not (verdict.downgraded or "").startswith("unparseable"):
+            return verdict
+        log.warning("unparseable reply (attempt %d), asking again", attempt + 1)
+    return verdict

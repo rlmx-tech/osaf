@@ -118,6 +118,30 @@ def test_policy():
     assert action_for(UNSURE, {}) == ESCALATE
 
 
+def test_fatal_duplicates_and_retrospectives_are_rejected_unattended():
+    assert action_for(DUPLICATE, {"fatal": True}) == REJECT
+    assert action_for(RETROSPECTIVE, {"fatal": True}) == REJECT
+
+
+def test_a_sighting_publishes_only_with_a_closure_or_warning():
+    assert action_for(NEW, {}, event_type="sighting", closure_or_warning=True) == PUBLISH
+    assert action_for(NEW, {}, event_type="sighting", closure_or_warning=False) == REJECT
+    assert action_for(UNSURE, {}, event_type="sighting", closure_or_warning=True) == ESCALATE
+    assert action_for(DUPLICATE, {}, event_type="sighting", closure_or_warning=True) == REJECT
+
+
+def test_closure_flag_must_be_exactly_true():
+    assert validate(_raw(closure_or_warning=True), set(), 0).closure_or_warning is True
+    assert validate(_raw(closure_or_warning="yes"), set(), 0).closure_or_warning is False
+    assert validate(_raw(), set(), 0).closure_or_warning is False
+
+
+def test_case_number_typo_is_normalised():
+    v = validate(_raw(verdict=DUPLICATE, matched_case="OSAFF-2026-0001"), {"OSAF-2026-0001"}, 0)
+    assert v.verdict == DUPLICATE and v.matched_case == "OSAF-2026-0001"
+    assert validate(_raw(verdict=DUPLICATE, matched_case="osaf-2026-0001"), {"OSAF-2026-0001"}, 0).verdict == DUPLICATE
+
+
 def _cand(cid: str, status: str, fatal: bool = False) -> dict:
     return {"id": cid, "status": status, "review_notes": None,
             "source": {"title": cid, "url": "u"}, "observation": {"payload": {"fatal": fatal}}}
@@ -236,6 +260,48 @@ def test_judge_end_to_end_with_stubbed_model(monkeypatch):
     assert v.verdict == DUPLICATE
     assert seen["auth"] == "Bearer k" and seen["body"]["format"] == "json"
     assert "OSAF-2026-0001" in seen["body"]["messages"][1]["content"]
+
+
+class _Seq:
+    def __init__(self, replies):
+        self.replies, self.calls = list(replies), 0
+
+    def chat(self, *_):
+        self.calls += 1
+        return self.replies.pop(0)
+
+
+def test_blank_reply_is_asked_again():
+    from osaf_reviewer import judge as judge_mod
+
+    client = _Seq(["", _raw()])
+    cand = {"source": {"title": "t"}, "observation": {"payload": _payload()}}
+    assert judge_mod.judge(client, cand, [], []).verdict == NEW
+    assert client.calls == 2
+
+
+def test_blank_twice_goes_to_a_person():
+    from osaf_reviewer import judge as judge_mod
+
+    client = _Seq(["", "  "])
+    cand = {"source": {"title": "t"}, "observation": {"payload": _payload()}}
+    v = judge_mod.judge(client, cand, [], [])
+    assert v.verdict == UNSURE and client.calls == 2
+
+
+def test_a_real_answer_is_not_asked_again():
+    from osaf_reviewer import judge as judge_mod
+
+    client = _Seq([_raw(verdict=UNSURE)])
+    cand = {"source": {"title": "t"}, "observation": {"payload": _payload()}}
+    judge_mod.judge(client, cand, [], [])
+    assert client.calls == 1
+
+
+def test_score_applies_the_sighting_rule():
+    sighting = {**_cand("s", "rejected"), "observation": {"payload": {}, "event_type": "sighting"}}
+    s = score([sighting], {"s": {**_v(NEW), "closure_or_warning": False}})
+    assert s["agree"] == 1
 
 
 def test_model_call_gives_up_after_retries(monkeypatch):

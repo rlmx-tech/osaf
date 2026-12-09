@@ -126,7 +126,12 @@ def score(candidates: list[dict], verdicts: dict[str, dict]) -> dict[str, Any]:
         payload = c["observation"]["payload"]
         rows.append({
             "cand": c, "verdict": v, "human": HUMAN_ACTION[c["status"]],
-            "reviewer": action_for(v["verdict"], payload), "fatal": payload.get("fatal") is True,
+            "reviewer": action_for(
+                v["verdict"], payload,
+                event_type=c["observation"].get("event_type") or "attack",
+                closure_or_warning=v.get("closure_or_warning") is True,
+            ),
+            "fatal": payload.get("fatal") is True,
         })
     decided = [r for r in rows if r["reviewer"] != ESCALATE]
     return {
