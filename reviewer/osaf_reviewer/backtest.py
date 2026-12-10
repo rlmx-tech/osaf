@@ -34,18 +34,23 @@ JUDGE_WORKERS = 4
 HUMAN_ACTION = {"published": PUBLISH, "rejected": REJECT}
 
 
-def load(path: Path) -> tuple[list[dict], list[records.Incident]]:
-    rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+def parse_rows(lines: list[str]) -> tuple[list[dict], list[records.Incident]]:
+    """Candidates and incidents from JSON lines, as the export SQL or the gate writes them."""
+    rows = [json.loads(line) for line in lines if line.strip()]
     candidates = [r for r in rows if r["kind"] == "candidate"]
     incidents = [records.incident_from_row(r) for r in rows if r["kind"] == "incident"]
     return candidates, incidents
+
+
+def load(path: Path) -> tuple[list[dict], list[records.Incident]]:
+    return parse_rows(path.read_text().splitlines())
 
 
 def _evidence_path(root: Path, cid: str) -> Path:
     return root / "evidence" / f"{cid}.json"
 
 
-def _match_dict(m: records.Match) -> dict:
+def match_dict(m: records.Match) -> dict:
     inc = asdict(m.incident)
     inc["incident_date"] = str(inc["incident_date"]) if inc["incident_date"] else None
     inc["submitted_at"] = str(inc["submitted_at"]) if inc["submitted_at"] else None
@@ -65,7 +70,7 @@ def cmd_evidence(args: argparse.Namespace) -> int:
             exclude_id=cand.get("canonical_incident_id"),
         )
         hits = websearch.gather(args.searxng, payload, cand["source"].get("title"))
-        evidence = {"matches": [_match_dict(m) for m in matches], "hits": hits}
+        evidence = {"matches": [match_dict(m) for m in matches], "hits": hits}
         _evidence_path(root, cand["id"]).write_text(json.dumps(evidence))
         log.info("evidence %d/%d %s: %d incidents, %d web hits", n, len(todo), cand["id"][:8], len(matches), len(hits))
     return 0

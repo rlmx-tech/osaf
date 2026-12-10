@@ -29,6 +29,10 @@ INITIAL_RETRY_DELAY = timedelta(minutes=5)
 MAX_RETRY_DELAY = timedelta(hours=6)
 
 
+ALREADY_REVIEWED_DETAIL = "Candidate has already been reviewed"
+STALE_OBSERVATION_DETAIL = "Candidate has a newer observation than the one reviewed"
+
+
 def _utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
@@ -319,8 +323,18 @@ class IngestionService:
         return {"data": rows, "meta": {"total": total, "page": page, "per_page": per_page}}
 
     async def review_candidate(
-        self, candidate_id: uuid.UUID, action: str, admin: User, notes: str | None
+        self,
+        candidate_id: uuid.UUID,
+        action: str,
+        admin: User,
+        notes: str | None,
+        expected_observation_id: uuid.UUID | None = None,
     ) -> dict[str, Any]:
+        """Publish or reject a candidate awaiting review.
+
+        `expected_observation_id` is for machine reviewers: the decision was made on
+        that observation, and is refused if a newer one has arrived since.
+        """
         candidate = (
             await self.db.execute(
                 select(IncidentCandidate)
@@ -331,12 +345,24 @@ class IngestionService:
                     )
                 )
                 .with_for_update()
+                # The session keeps objects across commits (expire_on_commit=False), so
+                # without this a caller that read the candidate earlier gets its cached
+                # copy back, and the status check below misses a decision another
+                # session committed in between.
+                .execution_options(populate_existing=True)
             )
         ).scalar_one_or_none()
         if candidate is None:
             raise HTTPException(status_code=404, detail="Incident candidate not found")
         if candidate.status != "needs_review":
-            raise HTTPException(status_code=409, detail="Candidate has already been reviewed")
+            raise HTTPException(status_code=409, detail=ALREADY_REVIEWED_DETAIL)
+        if expected_observation_id is not None:
+            newest = (
+                max(candidate.observations, key=lambda item: item.created_at)
+                if candidate.observations else None
+            )
+            if newest is None or newest.id != expected_observation_id:
+                raise HTTPException(status_code=409, detail=STALE_OBSERVATION_DETAIL)
 
         now = _utcnow()
         if action == "reject":

@@ -83,6 +83,7 @@ TIME_ZONE_SLACK = timedelta(days=1)
 MAX_REPORTING_LAG = timedelta(days=30)
 SAME_ARTICLE = "another candidate from the same article"
 NEAR_EARLIER_CANDIDATE = "near another candidate in this run"
+NEAR_RECORD = "near an incident on record"
 
 # How close a report must be to one already on record to wait for a person.
 # Wide on purpose: a wrong hold costs a click, a wrong publish a duplicate.
@@ -198,6 +199,12 @@ class Report:
     failed: list[tuple[Decision, str]] = field(default_factory=list)
     refusals: Counter = field(default_factory=Counter)
     near_record: list[tuple[object, str]] = field(default_factory=list)
+    # Every refusal by candidate, for callers that act on one candidate at a time.
+    held: dict[object, str] = field(default_factory=dict)
+
+    def hold(self, candidate_id: object, reason: str, detail: str = "") -> None:
+        self.refusals[reason] += 1
+        self.held[candidate_id] = f"{reason} ({detail})" if detail else reason
 
 
 def eligibility(
@@ -290,7 +297,8 @@ async def _active_auto_publisher(db: AsyncSession) -> User:
     return user
 
 
-async def _judge(db: AsyncSession, report: Report) -> None:
+async def judge_queue(db: AsyncSession, report: Report) -> None:
+    """Judge every candidate awaiting review into `report`."""
     candidates = (
         await db.execute(
             select(IncidentCandidate)
@@ -312,21 +320,21 @@ async def _judge(db: AsyncSession, report: Report) -> None:
         source = observation.source_document if observation else None
         ok, reason = eligibility(observation, source)
         if not ok:
-            report.refusals[reason] += 1
+            report.hold(candidate.id, reason)
             continue
         # Oldest candidate first, so the earliest extraction of an article wins.
         if source.source_url in articles_taken:
-            report.refusals[SAME_ARTICLE] += 1
+            report.hold(candidate.id, SAME_ARTICLE)
             continue
         articles_taken.add(source.source_url)
 
         place = Place.of(observation.payload)
         if any(may_be_same_event(place, taken) for taken in places_taken):
-            report.refusals[NEAR_EARLIER_CANDIDATE] += 1
+            report.hold(candidate.id, NEAR_EARLIER_CANDIDATE)
             continue
         on_record = await _nearby_incident(db, place)
         if on_record:
-            report.refusals["near an incident on record"] += 1
+            report.hold(candidate.id, NEAR_RECORD, on_record)
             report.near_record.append((candidate.id, on_record))
             continue
         places_taken.append(place)
@@ -355,7 +363,7 @@ async def run(db: AsyncSession, *, apply: bool, limit: int = DEFAULT_LIMIT) -> R
     actor = await _active_auto_publisher(db) if apply else None
 
     report = Report()
-    await _judge(db, report)
+    await judge_queue(db, report)
     if not apply:
         return report
 

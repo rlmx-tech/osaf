@@ -1,4 +1,8 @@
-"""Create the service account that auto-published incidents are attributed to.
+"""Create the service accounts that machine decisions are attributed to.
+
+auto-publisher publishes candidates that pass the eligibility rule. osaf-reviewer
+publishes and rejects candidates on the model reviewer's verdict (see
+scripts.reviewer_gate); its publications must pass the same rule.
 
 A separate one-off, not something the publisher does for itself: a script that
 can mint admin accounts is a worse idea than a script that refuses to run
@@ -10,8 +14,9 @@ and then discarded, so no credential for it exists anywhere — not in this
 output, not in an env file. It exists only to make the audit trail say "the
 machine did this" instead of naming a person who never saw the record.
 
-To switch auto-publishing off without a deploy, deactivate the account. Re-running
-this script will not turn it back on.
+To switch auto-publishing off without a deploy, deactivate auto-publisher: that
+also stops the reviewer publishing. Deactivating osaf-reviewer stops the reviewer
+acting at all. Re-running this script will not turn either back on.
 
     python -m scripts.create_auto_publisher
 """
@@ -31,26 +36,31 @@ AUTO_PUBLISHER_USERNAME = "auto-publisher"
 AUTO_PUBLISHER_EMAIL = "auto-publisher@osaf.invalid"
 
 
-async def ensure_auto_publisher(db: AsyncSession) -> User:
-    """Return the auto-publisher account, creating it if it does not exist.
+REVIEWER_USERNAME = "osaf-reviewer"
+REVIEWER_EMAIL = "osaf-reviewer@osaf.invalid"
+
+
+async def _ensure_service_account(
+    db: AsyncSession, username: str, email: str, display_name: str, bio: str
+) -> User:
+    """Return the named account, creating it if it does not exist.
 
     An existing account is returned untouched — in particular, a deactivated one
     stays deactivated.
     """
     existing = (
-        await db.execute(select(User).where(User.username == AUTO_PUBLISHER_USERNAME))
+        await db.execute(select(User).where(User.username == username))
     ).scalar_one_or_none()
     if existing is not None:
         return existing
 
     user = User(
-        email=AUTO_PUBLISHER_EMAIL,
-        username=AUTO_PUBLISHER_USERNAME,
+        email=email,
+        username=username,
         password_hash=hash_password(secrets.token_urlsafe(48)),
-        display_name="Auto-publisher",
+        display_name=display_name,
         role="admin",
-        bio="Service account. Publishes incident candidates that pass the "
-            "automatic eligibility rule. Cannot be logged into.",
+        bio=bio,
     )
     db.add(user)
     await db.commit()
@@ -58,16 +68,27 @@ async def ensure_auto_publisher(db: AsyncSession) -> User:
     return user
 
 
-async def main() -> int:
-    async with async_session() as db:
-        before = (
-            await db.execute(select(User.id).where(User.username == AUTO_PUBLISHER_USERNAME))
-        ).scalar_one_or_none()
-        user = await ensure_auto_publisher(db)
+async def ensure_auto_publisher(db: AsyncSession) -> User:
+    return await _ensure_service_account(
+        db, AUTO_PUBLISHER_USERNAME, AUTO_PUBLISHER_EMAIL, "Auto-publisher",
+        "Service account. Publishes incident candidates that pass the "
+        "automatic eligibility rule. Cannot be logged into.",
+    )
 
-    state = "already existed" if before else "created"
-    print(f"{AUTO_PUBLISHER_USERNAME}: {state} (id {user.id}, role {user.role}, "
-          f"active {user.is_active})")
+
+async def ensure_reviewer(db: AsyncSession) -> User:
+    return await _ensure_service_account(
+        db, REVIEWER_USERNAME, REVIEWER_EMAIL, "OSAF reviewer",
+        "Service account. Publishes and rejects incident candidates on the model "
+        "reviewer's verdict. Cannot be logged into.",
+    )
+
+
+async def main() -> int:
+    for ensure in (ensure_auto_publisher, ensure_reviewer):
+        async with async_session() as db:
+            user = await ensure(db)
+            print(f"{user.username}: id {user.id}, role {user.role}, active {user.is_active}")
     return 0
 
 

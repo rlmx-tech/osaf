@@ -1,0 +1,11 @@
+# User unit on hermes: ~/.config/systemd/user/osaf-reviewer.timer
+[Unit]
+Description=Hourly OSAF model reviewer
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=5min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

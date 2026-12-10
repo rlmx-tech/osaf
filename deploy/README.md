@@ -24,3 +24,21 @@ address and every request returns 502 while the stack still reports healthy.
 
 `monitor/` holds the external site monitor that runs every 15 minutes on the
 production host. See [monitor/README.md](monitor/README.md).
+
+## Model reviewer gate
+
+The candidate reviewer runs hourly on hermes (`reviewer/`, units in
+`reviewer/deploy/`) and reaches production through one SSH key. That key's
+`authorized_keys` entry forces `deploy/reviewer-gate.sh`, so the key can run the
+gate's three verbs (`export`, `apply`, `apply-dry-run`) and nothing else:
+
+```
+command="/opt/osaf/deploy/reviewer-gate.sh",restrict,from="100.113.196.10" ssh-ed25519 AAAA... osaf-reviewer@hermes
+```
+
+The gate acts as the `osaf-reviewer` service account (create it with
+`python -m scripts.create_auto_publisher`). It rejects on the reviewer's verdict,
+and publishes only what also passes the auto-publisher's rule. The old
+`osaf-autopublish.timer` is disabled; the gate replaced it. To stop publishing,
+deactivate `auto-publisher`. To stop the reviewer acting at all, deactivate
+`osaf-reviewer` or remove the key line.

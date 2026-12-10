@@ -1,0 +1,14 @@
+# User unit on hermes: ~/.config/systemd/user/osaf-reviewer.service
+# Reviews the OSAF candidate queue and acts through the VPS gate.
+[Unit]
+Description=OSAF model reviewer (one pass over the candidate queue)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/osaf-reviewer
+# The model key is read from ~/.hermes/.env by the program itself, one key only.
+ExecStart=/usr/bin/python3 -m osaf_reviewer.live
+TimeoutStartSec=50min
+Nice=10
