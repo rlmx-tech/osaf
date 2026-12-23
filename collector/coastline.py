@@ -26,7 +26,9 @@ logger = logging.getLogger(__name__)
 _DATA_PATH = Path(__file__).parent / "data" / "ne_50m_land.geojson"
 
 # Default distance (km) a point must be from the coast before we snap it.
-DEFAULT_THRESHOLD_KM = 25.0
+# 2 km keeps genuine beachfront/coastal-town geocodes untouched while snapping
+# inland county centroids (e.g. 5–24 km inland) cleanly to the nearest coast.
+DEFAULT_THRESHOLD_KM = 2.0
 
 _PLACE_ALIASES = {
     "calif": "california",

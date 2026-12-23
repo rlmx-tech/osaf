@@ -87,6 +87,17 @@ def test_missing_index_is_noop():
 # snap_if_inland (real vendored dataset)
 # ---------------------------------------------------------------------------
 
+def test_galveston_inland_centroid_snaps_with_default_threshold():
+    # Regression: Nominatim county/highway centroids 5-24km inland (e.g. Webster/La Marque TX)
+    # previously slipped past the old 25km threshold.
+    result = snap_if_inland(29.6049, -95.1772)
+    assert result is not None
+    new_lat, new_lon, moved_km = result
+    assert moved_km >= 2.0
+    assert 28.5 <= new_lat <= 30.0
+    assert -96.0 <= new_lon <= -94.0
+
+
 def test_south_africa_centroid_snaps_to_coast():
     # The real bug: "South Africa" geocodes to the interior centroid.
     result = snap_if_inland(-30.559, 22.938)  # uses the default real dataset
