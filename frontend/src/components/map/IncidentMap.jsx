@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { MapContainer, TileLayer, ZoomControl, useMapEvents } from "react-leaflet";
 import { useMapData } from "../../api/useMap";
 import IncidentMarker from "./IncidentMarker";
@@ -48,6 +48,28 @@ export default function IncidentMap() {
 
   const { geojson, loading, error } = useMapData(filters);
 
+  // Group incidents sharing identical rounded coordinates so hotspots show stack count badges
+  const groupedMarkers = useMemo(() => {
+    const feats = geojson?.features || [];
+    const buckets = new Map();
+    for (const feat of feats) {
+      const coords = feat?.geometry?.coordinates;
+      if (!coords || coords.length < 2) continue;
+      const key = `${Number(coords[0]).toFixed(2)},${Number(coords[1]).toFixed(2)}`;
+      if (!buckets.has(key)) buckets.set(key, []);
+      buckets.get(key).push(feat);
+    }
+    return Array.from(buckets.entries());
+  }, [geojson]);
+
+  const rangeLabel = useMemo(() => {
+    const yr = new Date().getFullYear();
+    if (!filters.date_from && !filters.date_to) return "All Time";
+    if (filters.date_from === `${yr}-01-01` && !filters.date_to) return String(yr);
+    if (filters.date_from && !filters.date_to) return `Since ${filters.date_from.slice(0, 4)}`;
+    return "Filtered";
+  }, [filters.date_from, filters.date_to]);
+
   const handleFilterChange = useCallback((newFilters) => {
     setFilters(newFilters);
   }, []);
@@ -83,8 +105,8 @@ export default function IncidentMap() {
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
 
-        {geojson?.features?.map((feature) => (
-          <IncidentMarker key={feature.properties.id} feature={feature} />
+        {groupedMarkers.map(([key, stack]) => (
+          <IncidentMarker key={key} feature={stack[0]} stack={stack} />
         ))}
       </MapContainer>
 
@@ -120,8 +142,19 @@ export default function IncidentMap() {
       )}
 
       {geojson && (
-        <div className="absolute bottom-6 left-4 z-[1000] rounded-xl border border-ocean-border bg-ocean-abyss/95 px-3.5 py-1.5 font-mono text-xs text-ocean-cyan shadow-xl backdrop-blur-md">
-          {geojson.features.length.toLocaleString()} incident{geojson.features.length !== 1 ? "s" : ""}
+        <div className="absolute bottom-6 left-4 z-[1000] flex items-center gap-2 rounded-xl border border-ocean-border bg-ocean-abyss/95 px-3.5 py-1.5 font-mono text-xs text-ocean-cyan shadow-xl backdrop-blur-md">
+          <span>
+            {geojson.features.length.toLocaleString()} incident{geojson.features.length !== 1 ? "s" : ""} · {rangeLabel}
+          </span>
+          {filters.date_from && (
+            <button
+              type="button"
+              onClick={() => handleFilterChange({ ...filters, date_from: undefined, date_to: undefined })}
+              className="rounded border border-ocean-border bg-ocean-panel px-2 py-0.5 text-[11px] text-slate-200 hover:border-ocean-cyan hover:text-white"
+            >
+              All Time
+            </button>
+          )}
         </div>
       )}
     </div>

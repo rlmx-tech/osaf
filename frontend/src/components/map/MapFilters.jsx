@@ -101,6 +101,37 @@ export default function MapFilters({ filters, onFilterChange }) {
             <h4 className="text-[11px] font-semibold uppercase tracking-widest text-ocean-cyan/80 mb-2">
               Date Range
             </h4>
+            <div className="grid grid-cols-3 gap-1 mb-2">
+              {(() => {
+                const yr = new Date().getFullYear();
+                const thisYearFrom = `${yr}-01-01`;
+                const fiveYrFrom = `${yr - 4}-01-01`;
+                const presets = [
+                  { label: "This Yr", from: thisYearFrom },
+                  { label: "5 Years", from: fiveYrFrom },
+                  { label: "All Time", from: undefined },
+                ];
+                return presets.map((p) => {
+                  const active = filters.date_from === p.from && !filters.date_to;
+                  return (
+                    <button
+                      key={p.label}
+                      type="button"
+                      onClick={() =>
+                        onFilterChange({ ...filters, date_from: p.from, date_to: undefined })
+                      }
+                      className={`rounded px-2 py-1.5 text-[11px] transition-colors ${
+                        active
+                          ? "bg-ocean-cyan/20 text-ocean-cyan border border-ocean-cyan/60 font-semibold"
+                          : "bg-ocean-panel text-slate-300 border border-ocean-border hover:bg-ocean-elevated"
+                      }`}
+                    >
+                      {p.label}
+                    </button>
+                  );
+                });
+              })()}
+            </div>
             <div className="grid grid-cols-1 gap-1.5">
               <input
                 type="date"

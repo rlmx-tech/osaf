@@ -23,25 +23,46 @@ function buildSonarIcon(color, isFatal, isHollow) {
   });
 }
 
-export default function IncidentMarker({ feature }) {
-  const { properties, geometry } = feature;
+function buildStackIcon(count, hasFatal) {
+  const color = hasFatal ? "#e74c3c" : "#60a5fa";
+  const size = count >= 50 ? 34 : count >= 10 ? 30 : 26;
+  const label = count > 99 ? "99+" : String(count);
+
+  return L.divIcon({
+    className: "osaf-sonar-icon",
+    html: `<div class="osaf-stack-badge${hasFatal ? " has-fatal" : ""}" style="--ping-color:${color};width:${size}px;height:${size}px">${label}</div>`,
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+    popupAnchor: [0, -(size / 2)],
+  });
+}
+
+export default function IncidentMarker({ feature, stack }) {
+  const features = stack && stack.length > 0 ? stack : [feature];
+  const primary = features[0];
+  const { properties, geometry } = primary;
   const [lon, lat] = geometry.coordinates;
+  const isStack = features.length > 1;
+  const hasFatal = features.some((f) => Boolean(f.properties.fatal));
   const color = CLASSIFICATION_COLORS[properties.classification] || "#95a5a6";
   const isFatal = Boolean(properties.fatal);
   const isHollow = !isFatal && HOLLOW_TYPES.has(properties.classification);
 
   const icon = useMemo(
-    () => buildSonarIcon(color, isFatal, isHollow),
-    [color, isFatal, isHollow]
+    () =>
+      isStack
+        ? buildStackIcon(features.length, hasFatal)
+        : buildSonarIcon(color, isFatal, isHollow),
+    [isStack, features.length, hasFatal, color, isFatal, isHollow]
   );
 
   return (
     <Marker
       position={[lat, lon]}
       icon={icon}
-      zIndexOffset={isFatal ? 500 : isHollow ? 0 : 200}
+      zIndexOffset={isStack ? 600 + features.length : isFatal ? 500 : isHollow ? 0 : 200}
     >
-      <IncidentPopup properties={properties} />
+      <IncidentPopup properties={properties} stack={isStack ? features : undefined} />
     </Marker>
   );
 }
