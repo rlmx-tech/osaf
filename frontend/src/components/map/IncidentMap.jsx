@@ -142,7 +142,7 @@ export default function IncidentMap() {
       )}
 
       {geojson && (
-        <div className="absolute bottom-6 left-4 z-[1000] flex items-center gap-2 rounded-xl border border-ocean-border bg-ocean-abyss/95 px-3.5 py-1.5 font-mono text-xs text-ocean-cyan shadow-xl backdrop-blur-md">
+        <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-[1000] flex items-center gap-2 whitespace-nowrap rounded-full border border-ocean-border bg-ocean-abyss/95 px-4 py-1.5 font-mono text-xs text-ocean-cyan shadow-xl backdrop-blur-md">
           <span>
             {geojson.features.length.toLocaleString()} incident{geojson.features.length !== 1 ? "s" : ""} · {rangeLabel}
           </span>
