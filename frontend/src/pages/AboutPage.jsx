@@ -21,31 +21,58 @@ export default function AboutPage() {
   }, []);
 
   return (
-    <div className="flex-1 overflow-y-auto bg-gray-900 text-white">
+    <div className="flex-1 overflow-y-auto ocean-grid-bg text-white">
       <div className="max-w-4xl mx-auto px-4 py-8 sm:px-6 sm:py-10">
         {/* Hero */}
-        <div className="mb-10">
-          <h1 className="text-3xl font-bold mb-3 sm:text-4xl">About OSAF</h1>
-          <p className="text-base text-gray-300 leading-relaxed sm:text-lg">
+        <div className="mb-10 rounded-2xl border border-ocean-border bg-ocean-panel/90 p-6 sm:p-8 shadow-xl">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-ocean-cyan mb-2">
+            Open Ocean Data · Verified Global Records
+          </p>
+          <h1 className="text-3xl font-extrabold tracking-tight mb-3 sm:text-4xl">
+            About OSAF
+          </h1>
+          <p className="text-base text-slate-300 leading-relaxed sm:text-lg">
             The <strong>Open Shark Attack File</strong> is an open-source, community-driven
             shark incident database. It provides transparent, publicly accessible records of
             shark-human interactions worldwide — an open alternative to restricted academic
             databases.
           </p>
+          <div className="mt-5 flex flex-wrap gap-2.5">
+            <Link
+              to="/"
+              className="rounded-lg bg-ocean-cyan/20 border border-ocean-cyan/60 px-4 py-2 text-xs font-semibold text-ocean-cyan transition-colors hover:bg-ocean-cyan/30"
+            >
+              Explore Interactive Map
+            </Link>
+            <Link
+              to="/stats"
+              className="rounded-lg bg-ocean-elevated border border-ocean-border px-4 py-2 text-xs font-semibold text-slate-200 transition-colors hover:border-ocean-cyan/60 hover:text-white"
+            >
+              View Global Statistics
+            </Link>
+            <a
+              href="https://www.youtube.com/@OpenSourceAttackFile"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-lg bg-[#e74c3c]/15 border border-[#e74c3c]/60 px-4 py-2 text-xs font-semibold text-[#f87171] transition-colors hover:bg-[#e74c3c]/25"
+            >
+              Watch on YouTube &rarr;
+            </a>
+          </div>
         </div>
 
         {/* Live stats bar */}
         {stats && (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-10">
             {[
-              { label: "Total Incidents", value: stats.total_incidents?.toLocaleString() },
-              { label: "Fatal Incidents", value: stats.total_fatal?.toLocaleString() },
-              { label: "Year Range", value: stats.year_range },
-              { label: "Fatality Rate", value: stats.fatality_rate ? `${stats.fatality_rate}%` : "—" },
+              { label: "Total Incidents", value: stats.total_incidents?.toLocaleString(), color: "text-white" },
+              { label: "Fatal Incidents", value: stats.total_fatal?.toLocaleString(), color: "text-[#f87171]" },
+              { label: "Year Range", value: stats.year_range, color: "text-ocean-cyan" },
+              { label: "Fatality Rate", value: stats.fatality_rate ? `${stats.fatality_rate}%` : "—", color: "text-amber-400" },
             ].map((s) => (
-              <div key={s.label} className="bg-gray-800 rounded-lg p-4 text-center">
-                <div className="text-2xl font-bold text-blue-400">{s.value || "—"}</div>
-                <div className="text-xs text-gray-500 mt-1">{s.label}</div>
+              <div key={s.label} className="rounded-xl border border-ocean-border bg-ocean-panel/90 p-4 text-center shadow-md">
+                <div className={`text-2xl font-extrabold tabular-nums ${s.color}`}>{s.value || "—"}</div>
+                <div className="font-mono text-[11px] uppercase tracking-wider text-slate-400 mt-1">{s.label}</div>
               </div>
             ))}
           </div>
@@ -73,9 +100,9 @@ export default function AboutPage() {
                 desc: "The entire codebase, methodology, and dataset are transparent and available for review and contribution.",
               },
             ].map((item) => (
-              <div key={item.title} className="bg-gray-800 rounded-lg p-4">
-                <h3 className="font-semibold text-blue-400 mb-1">{item.title}</h3>
-                <p className="text-sm text-gray-400">{item.desc}</p>
+              <div key={item.title} className="rounded-xl border border-ocean-border bg-ocean-panel/85 p-5 shadow-md">
+                <h3 className="font-semibold text-ocean-cyan mb-1.5">{item.title}</h3>
+                <p className="text-sm text-slate-300 leading-relaxed">{item.desc}</p>
               </div>
             ))}
           </div>
@@ -101,14 +128,14 @@ export default function AboutPage() {
               { key: "equipment_bite", desc: "Shark bites surfboard, fishing gear, etc. — not the person" },
               { key: "not_confirmed", desc: "Shark involvement unclear or unverified" },
             ].map((c) => (
-              <div key={c.key} className="flex items-start gap-2 bg-gray-800/50 rounded px-3 py-2">
+              <div key={c.key} className="flex items-start gap-2.5 rounded-xl border border-ocean-border/80 bg-ocean-panel/75 px-3.5 py-2.5">
                 <span
-                  className="w-3 h-3 rounded-full flex-shrink-0 mt-0.5"
+                  className="w-3 h-3 rounded-full flex-shrink-0 mt-1"
                   style={{ backgroundColor: CLASSIFICATION_COLORS[c.key] }}
                 />
                 <div>
-                  <span className="text-sm font-medium">{CLASSIFICATION_LABELS[c.key]}</span>
-                  <p className="text-xs text-gray-500">{c.desc}</p>
+                  <span className="text-sm font-semibold text-white">{CLASSIFICATION_LABELS[c.key]}</span>
+                  <p className="text-xs text-slate-400 mt-0.5">{c.desc}</p>
                 </div>
               </div>
             ))}
@@ -144,9 +171,9 @@ export default function AboutPage() {
                 type: "Automated collector",
               },
               {
-                name: "Reddit Communities",
-                desc: "Monitoring r/sharks, r/surfing, r/australia, and other subreddits for early incident reports.",
-                type: "Automated collector",
+                name: "Hawaii DLNR Shark Incidents List",
+                desc: "Official incident reports published by the Hawaii Department of Land and Natural Resources.",
+                type: "Official agency",
               },
               {
                 name: "Community Submissions",
@@ -154,12 +181,12 @@ export default function AboutPage() {
                 type: "User-contributed",
               },
             ].map((s) => (
-              <div key={s.name} className="bg-gray-800 rounded-lg px-4 py-3 flex items-start justify-between gap-4">
+              <div key={s.name} className="rounded-xl border border-ocean-border/80 bg-ocean-panel/85 px-4 py-3.5 flex items-start justify-between gap-4">
                 <div>
-                  <span className="font-medium text-sm">{s.name}</span>
-                  <p className="text-xs text-gray-500 mt-0.5">{s.desc}</p>
+                  <span className="font-semibold text-sm text-white">{s.name}</span>
+                  <p className="text-xs text-slate-400 mt-0.5">{s.desc}</p>
                 </div>
-                <span className="text-xs text-gray-600 bg-gray-700 px-2 py-0.5 rounded flex-shrink-0">
+                <span className="font-mono text-[11px] text-ocean-cyan bg-ocean-elevated border border-ocean-border px-2.5 py-0.5 rounded-full flex-shrink-0">
                   {s.type}
                 </span>
               </div>
@@ -170,7 +197,7 @@ export default function AboutPage() {
         {/* How to Contribute */}
         <section className="mb-10">
           <h2 className="text-2xl font-semibold mb-3">How to Contribute</h2>
-          <div className="bg-gray-800 rounded-lg p-5">
+          <div className="rounded-xl border border-ocean-border bg-ocean-panel/85 p-5 shadow-md">
             <ol className="space-y-3 text-sm text-gray-300">
               <li className="flex gap-3">
                 <span className="bg-blue-600 text-white w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0">1</span>

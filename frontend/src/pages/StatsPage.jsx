@@ -42,15 +42,15 @@ export default function StatsPage() {
 
   if (anyLoading) {
     return (
-      <div className="flex-1 flex items-center justify-center bg-gray-900">
-        <div className="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+      <div className="flex-1 flex items-center justify-center ocean-grid-bg">
+        <div className="w-7 h-7 border-2 border-ocean-cyan border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
   if (anyError) {
     return (
-      <div className="flex-1 flex items-center justify-center bg-gray-900 text-red-400">
+      <div className="flex-1 flex items-center justify-center ocean-grid-bg text-red-400">
         <div className="text-center">
           <p>Failed to load statistics</p>
           <p className="text-sm text-gray-500 mt-1">{anyError.error}</p>
@@ -60,9 +60,22 @@ export default function StatsPage() {
   }
 
   return (
-    <div className="flex-1 overflow-y-auto bg-gray-900 text-white">
-      <div className="max-w-7xl mx-auto px-4 py-5 sm:px-6 sm:py-6 space-y-6">
-        <h1 className="text-2xl font-bold">Statistics</h1>
+    <div className="flex-1 overflow-y-auto ocean-grid-bg text-white">
+      <div className="max-w-7xl mx-auto px-4 py-6 sm:px-6 sm:py-8 space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-ocean-border/80 pb-4">
+          <div>
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-ocean-cyan">
+              Global Telemetry · Verified Records
+            </p>
+            <h1 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">
+              Statistics &amp; Trends
+            </h1>
+          </div>
+          <span className="inline-flex items-center gap-2 rounded-full border border-ocean-border bg-ocean-panel/80 px-3 py-1 font-mono text-xs text-ocean-teal">
+            <span className="h-2 w-2 rounded-full bg-ocean-teal" />
+            ISAF-Compatible Dataset
+          </span>
+        </div>
 
         {/* Overview cards */}
         <OverviewCards data={overview.data} />

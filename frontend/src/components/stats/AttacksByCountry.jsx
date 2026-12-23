@@ -12,7 +12,7 @@ import {
 const CustomTooltip = ({ active, payload, label }) => {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-gray-800 border border-gray-700 rounded px-3 py-2 text-xs">
+    <div className="bg-ocean-abyss border border-ocean-border rounded-lg px-3 py-2 text-xs shadow-xl">
       <p className="text-gray-300 font-semibold mb-1">{label}</p>
       {payload.map((entry) => (
         <p key={entry.name} style={{ color: entry.color }}>
@@ -37,26 +37,26 @@ export default function AttacksByCountry({ data }) {
   }));
 
   return (
-    <div className="bg-gray-800 rounded-lg p-5">
-      <h3 className="text-sm font-semibold text-white mb-4">
+    <div className="rounded-xl border border-ocean-border bg-ocean-panel/90 p-5 shadow-lg">
+      <h3 className="text-sm font-semibold tracking-tight text-white mb-4">
         Incidents by Country
       </h3>
       <ResponsiveContainer width="100%" height={300}>
         <BarChart data={chartData} layout="vertical">
-          <CartesianGrid strokeDasharray="3 3" stroke="#374151" horizontal={false} />
-          <XAxis type="number" stroke="#9ca3af" fontSize={12} allowDecimals={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke="#1e3352" horizontal={false} />
+          <XAxis type="number" stroke="#94a3b8" fontSize={12} allowDecimals={false} />
           <YAxis
             type="category"
             dataKey="country"
-            stroke="#9ca3af"
+            stroke="#94a3b8"
             fontSize={11}
             width={120}
             interval={0}
           />
           <Tooltip content={<CustomTooltip />} />
-          <Legend wrapperStyle={{ fontSize: "12px", color: "#9ca3af" }} />
-          <Bar dataKey="Non-Fatal" stackId="a" fill="#3b82f6" />
-          <Bar dataKey="Fatal" stackId="a" fill="#ef4444" radius={[0, 2, 2, 0]} />
+          <Legend wrapperStyle={{ fontSize: "12px", color: "#94a3b8" }} />
+          <Bar dataKey="Non-Fatal" stackId="a" fill="#60a5fa" />
+          <Bar dataKey="Fatal" stackId="a" fill="#e74c3c" radius={[0, 2, 2, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>

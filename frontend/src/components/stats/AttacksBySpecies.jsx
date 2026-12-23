@@ -18,7 +18,7 @@ const CustomTooltip = ({ active, payload }) => {
   if (!active || !payload?.length) return null;
   const d = payload[0];
   return (
-    <div className="bg-gray-800 border border-gray-700 rounded px-3 py-2 text-xs">
+    <div className="bg-ocean-abyss border border-ocean-border rounded-lg px-3 py-2 text-xs shadow-xl">
       <p className="text-gray-300 font-semibold">{d.name}</p>
       <p className="text-gray-400">{d.payload.scientific}</p>
       <p style={{ color: d.payload.fill }}>Count: {d.value}</p>
@@ -37,8 +37,8 @@ export default function AttacksBySpecies({ data }) {
   }));
 
   return (
-    <div className="bg-gray-800 rounded-lg p-5">
-      <h3 className="text-sm font-semibold text-white mb-4">
+    <div className="rounded-xl border border-ocean-border bg-ocean-panel/90 p-5 shadow-lg">
+      <h3 className="text-sm font-semibold tracking-tight text-white mb-4">
         Incidents by Species
       </h3>
       <ResponsiveContainer width="100%" height={300}>

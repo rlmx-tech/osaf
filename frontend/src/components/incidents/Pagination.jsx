@@ -22,8 +22,8 @@ export default function Pagination({ meta, onPageChange }) {
   };
 
   return (
-    <div className="flex items-center justify-between px-4 py-3 border-t border-gray-700">
-      <div className="text-xs text-gray-500">
+    <div className="flex items-center justify-between px-4 py-3 border-t border-ocean-border bg-ocean-deep/70">
+      <div className="font-mono text-xs text-slate-400">
         Showing {start}–{end} of {total.toLocaleString()}
       </div>
 
@@ -47,8 +47,8 @@ export default function Pagination({ meta, onPageChange }) {
               onClick={() => onPageChange(num)}
               className={`px-2.5 py-1 text-xs rounded ${
                 num === page
-                  ? "bg-blue-600 text-white"
-                  : "text-gray-400 hover:text-white hover:bg-gray-700"
+                  ? "bg-ocean-cyan/20 text-ocean-cyan border border-ocean-cyan/60 font-semibold"
+                  : "text-slate-400 hover:text-white hover:bg-ocean-panel"
               }`}
             >
               {num}

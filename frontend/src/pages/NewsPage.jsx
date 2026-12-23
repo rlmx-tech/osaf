@@ -18,10 +18,13 @@ export default function NewsPage() {
   const handleSearch = useCallback((v) => setSearch(v), []);
 
   return (
-    <div className="flex-1 overflow-y-auto bg-gray-900">
-      <div className="max-w-3xl mx-auto px-4 py-6">
-        <h1 className="text-xl font-bold text-white mb-1">Shark News</h1>
-        <p className="text-sm text-gray-500 mb-4">
+    <div className="flex-1 overflow-y-auto ocean-grid-bg">
+      <div className="max-w-3xl mx-auto px-4 py-7">
+        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-ocean-cyan">
+          Automated Collector Wire
+        </p>
+        <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-white mb-1">Shark News</h1>
+        <p className="text-sm text-slate-400 mb-5">
           Recent shark sightings, incidents, and coverage captured from across the web.
         </p>
         <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-2">

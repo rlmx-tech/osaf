@@ -47,8 +47,8 @@ function Field({ label, value, className = "" }) {
 
 function Section({ title, children }) {
   return (
-    <div className="mb-6">
-      <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-3 pb-1 border-b border-gray-700">
+    <div className="mb-6 rounded-xl border border-ocean-border bg-ocean-panel/85 p-5 shadow-lg">
+      <h3 className="font-mono text-[11px] font-semibold uppercase tracking-widest text-ocean-cyan mb-4 pb-2 border-b border-ocean-border/80">
         {title}
       </h3>
       <dl className="grid grid-cols-2 md:grid-cols-3 gap-4">{children}</dl>
@@ -96,8 +96,8 @@ export default function IncidentPage() {
   const scientificName = species || null;
 
   return (
-    <div className="flex-1 overflow-y-auto bg-gray-900 text-white">
-      <div className="max-w-4xl mx-auto px-6 py-6">
+    <div className="flex-1 overflow-y-auto ocean-grid-bg text-white">
+      <div className="max-w-4xl mx-auto px-4 py-6 sm:px-6">
         {/* Back button + header */}
         <button
           onClick={() => navigate("/database")}
@@ -149,8 +149,8 @@ export default function IncidentPage() {
 
         {/* Description */}
         {incident.description && (
-          <div className="mb-6 bg-gray-800/50 rounded-lg p-4">
-            <p className="text-sm text-gray-300 leading-relaxed">
+          <div className="mb-6 rounded-xl border border-ocean-border bg-ocean-panel/90 p-5">
+            <p className="text-sm text-slate-200 leading-relaxed">
               {incident.description}
             </p>
           </div>
@@ -257,20 +257,20 @@ export default function IncidentPage() {
 
         {/* Sources */}
         {incident.sources && incident.sources.length > 0 && (
-          <div className="mb-6">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-3 pb-1 border-b border-gray-700">
+          <div className="mb-6 rounded-xl border border-ocean-border bg-ocean-panel/85 p-5 shadow-lg">
+            <h3 className="font-mono text-[11px] font-semibold uppercase tracking-widest text-ocean-cyan mb-4 pb-2 border-b border-ocean-border/80">
               Sources
             </h3>
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {incident.sources.map((source) => {
                 const sourceHref = safeUrl(source.source_url);
                 return (
                 <div
                   key={source.id}
-                  className="bg-gray-800/50 rounded p-3 text-sm"
+                  className="rounded-lg border border-ocean-border/80 bg-ocean-deep/70 p-3.5 text-sm"
                 >
                   <div className="flex items-center gap-2">
-                    <span className="text-xs bg-gray-700 px-2 py-0.5 rounded text-gray-300">
+                    <span className="font-mono text-[11px] bg-ocean-elevated border border-ocean-border px-2 py-0.5 rounded text-ocean-cyan">
                       {source.source_type}
                     </span>
                     {source.source_title && (

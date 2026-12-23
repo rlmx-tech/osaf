@@ -51,7 +51,7 @@ export default function IncidentTable({
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm text-left">
-        <thead className="text-xs uppercase tracking-wider text-gray-400 border-b border-gray-700">
+        <thead className="sticky top-0 z-10 bg-ocean-deep/95 backdrop-blur-sm font-mono text-[11px] uppercase tracking-wider text-slate-400 border-b border-ocean-border">
           <tr>
             {COLUMNS.map((col) => (
               <th
@@ -71,14 +71,14 @@ export default function IncidentTable({
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-800">
+        <tbody className="divide-y divide-ocean-border/60">
           {incidents.map((incident) => (
             <tr
               key={incident.id}
               onClick={() => onRowClick(incident.id)}
-              className="hover:bg-gray-800/50 cursor-pointer transition-colors"
+              className="hover:bg-ocean-panel/80 cursor-pointer transition-colors"
             >
-              <td className="px-4 py-3 font-mono text-xs text-blue-400">
+              <td className="px-4 py-3 font-mono text-xs font-medium text-ocean-cyan">
                 {incident.case_number}
               </td>
               <td className="px-4 py-3 whitespace-nowrap text-gray-300">
@@ -122,11 +122,11 @@ export default function IncidentTable({
               </td>
               <td className="px-4 py-3">
                 {incident.fatal ? (
-                  <span className="text-red-400 font-semibold text-xs uppercase">
+                  <span className="inline-flex items-center rounded-full border border-[#e74c3c]/50 bg-[#e74c3c]/15 px-2 py-0.5 text-[11px] font-semibold uppercase text-[#f87171]">
                     Fatal
                   </span>
                 ) : (
-                  <span className="text-gray-500 text-xs">No</span>
+                  <span className="text-slate-500 text-xs">No</span>
                 )}
               </td>
             </tr>

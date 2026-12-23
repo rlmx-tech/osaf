@@ -48,10 +48,10 @@ export default function DatabasePage() {
   );
 
   return (
-    <div className="flex-1 flex min-w-0 overflow-hidden bg-gray-900">
+    <div className="flex-1 flex min-w-0 overflow-hidden bg-ocean-abyss">
       {/* Sidebar */}
-      <aside className="hidden w-64 flex-shrink-0 overflow-y-auto border-r border-gray-700 p-4 md:block">
-        <h2 className="text-sm font-semibold text-white mb-4">Filters</h2>
+      <aside className="hidden w-64 flex-shrink-0 overflow-y-auto border-r border-ocean-border bg-ocean-deep/90 p-4 md:block">
+        <h2 className="font-mono text-[11px] font-semibold uppercase tracking-widest text-ocean-cyan mb-4">Filters</h2>
         <IncidentFilters filters={filters} onFilterChange={handleFilterChange} />
       </aside>
 
@@ -63,7 +63,7 @@ export default function DatabasePage() {
             onClick={() => setMobileFiltersOpen(false)}
             aria-label="Close filters"
           />
-          <aside className="relative h-full w-[min(22rem,90vw)] overflow-y-auto border-r border-gray-700 bg-gray-900 p-4 shadow-2xl">
+          <aside className="relative h-full w-[min(22rem,90vw)] overflow-y-auto border-r border-ocean-border bg-ocean-deep p-4 shadow-2xl">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-sm font-semibold text-white">Filters</h2>
               <button
@@ -82,27 +82,27 @@ export default function DatabasePage() {
       {/* Main content */}
       <main className="flex-1 min-w-0 flex flex-col overflow-hidden">
         {/* Header bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-700 px-3 py-3 sm:px-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ocean-border bg-ocean-deep/70 px-3 py-3 sm:px-5">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => setMobileFiltersOpen(true)}
-              className="rounded-md border border-gray-700 bg-gray-800 px-2.5 py-1.5 text-xs text-gray-200 md:hidden"
+              className="rounded-lg border border-ocean-border bg-ocean-panel px-2.5 py-1.5 text-xs text-slate-200 md:hidden"
             >
               Filters
             </button>
-            <h1 className="text-lg font-semibold text-white">
+            <h1 className="text-lg font-bold tracking-tight text-white">
               Incident Database
             </h1>
             {data?.meta && (
-              <span className="text-xs text-gray-500 bg-gray-800 px-2 py-0.5 rounded">
+              <span className="font-mono text-xs text-ocean-cyan bg-ocean-panel border border-ocean-border px-2.5 py-0.5 rounded-full">
                 {data.meta.total.toLocaleString()} incidents
               </span>
             )}
           </div>
 
           <div className="flex items-center gap-2">
-            <label className="hidden text-xs text-gray-400 sm:inline">Per page:</label>
+            <label className="hidden text-xs text-slate-400 sm:inline">Per page:</label>
             <select
               value={filters.per_page}
               onChange={(e) =>
@@ -112,7 +112,7 @@ export default function DatabasePage() {
                   page: 1,
                 }))
               }
-              className="bg-gray-800 text-white text-xs rounded px-2 py-1 border border-gray-700"
+              className="bg-ocean-panel text-white text-xs rounded-lg px-2.5 py-1.5 border border-ocean-border"
             >
               {[10, 25, 50, 100].map((n) => (
                 <option key={n} value={n}>

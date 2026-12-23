@@ -31,7 +31,7 @@ export default function MapFilters({ filters, onFilterChange }) {
       <button
         type="button"
         onClick={() => setExpanded(!expanded)}
-        className="flex w-full items-center justify-between rounded-lg border border-gray-700/70 bg-gray-900/95 px-3 py-2 text-left text-sm font-medium text-white shadow-lg backdrop-blur-sm"
+        className="flex w-full items-center justify-between rounded-xl border border-ocean-border bg-ocean-abyss/90 px-3.5 py-2.5 text-left text-sm font-semibold text-white shadow-xl backdrop-blur-md transition-colors hover:border-ocean-cyan/60"
         aria-expanded={expanded}
       >
         <span>Filters</span>
@@ -39,17 +39,17 @@ export default function MapFilters({ filters, onFilterChange }) {
       </button>
 
       {expanded && (
-        <div className="mt-1 max-h-[calc(100dvh-8.5rem)] overflow-y-auto overflow-x-hidden rounded-lg border border-gray-700/70 bg-gray-900/95 p-3 text-white shadow-xl backdrop-blur-sm">
+        <div className="mt-1.5 max-h-[calc(100dvh-8.5rem)] overflow-y-auto overflow-x-hidden rounded-xl border border-ocean-border bg-ocean-abyss/92 p-3.5 text-white shadow-2xl backdrop-blur-md">
           {/* Classification */}
           <div className="mb-3">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
+            <h4 className="text-[11px] font-semibold uppercase tracking-widest text-ocean-cyan/80 mb-2">
               Classification
             </h4>
             <div className="space-y-1">
               {Object.entries(CLASSIFICATION_LABELS).map(([key, label]) => (
                 <label
                   key={key}
-                  className="flex items-center gap-2 text-xs cursor-pointer hover:bg-gray-800/50 rounded px-1 py-0.5"
+                  className="flex items-center gap-2 text-xs cursor-pointer hover:bg-ocean-panel rounded-md px-1.5 py-1 transition-colors"
                 >
                   <input
                     type="checkbox"
@@ -72,7 +72,7 @@ export default function MapFilters({ filters, onFilterChange }) {
 
           {/* Fatal toggle */}
           <div className="mb-3">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
+            <h4 className="text-[11px] font-semibold uppercase tracking-widest text-ocean-cyan/80 mb-2">
               Outcome
             </h4>
             <div className="grid grid-cols-3 gap-1">
@@ -86,8 +86,8 @@ export default function MapFilters({ filters, onFilterChange }) {
                   onClick={() => onFilterChange({ ...filters, fatal: opt.value })}
                   className={`rounded px-2 py-1.5 text-xs ${
                     filters.fatal === opt.value
-                      ? "bg-blue-600 text-white"
-                      : "bg-gray-700 text-gray-300 hover:bg-gray-600"
+                      ? "bg-ocean-cyan/20 text-ocean-cyan border border-ocean-cyan/60 font-medium"
+                      : "bg-ocean-panel text-slate-300 border border-ocean-border hover:bg-ocean-elevated"
                   }`}
                 >
                   {opt.label}
@@ -98,7 +98,7 @@ export default function MapFilters({ filters, onFilterChange }) {
 
           {/* Date range */}
           <div className="mb-3">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
+            <h4 className="text-[11px] font-semibold uppercase tracking-widest text-ocean-cyan/80 mb-2">
               Date Range
             </h4>
             <div className="grid grid-cols-1 gap-1.5">
@@ -109,7 +109,7 @@ export default function MapFilters({ filters, onFilterChange }) {
                   onFilterChange({ ...filters, date_from: e.target.value || undefined })
                 }
                 aria-label="Start date"
-                className="min-w-0 w-full rounded border border-gray-600 bg-gray-700 px-2 py-1.5 text-xs text-white"
+                className="min-w-0 w-full rounded-lg border border-ocean-border bg-ocean-panel px-2.5 py-1.5 text-xs text-white focus:border-ocean-cyan"
               />
               <input
                 type="date"
@@ -118,14 +118,14 @@ export default function MapFilters({ filters, onFilterChange }) {
                   onFilterChange({ ...filters, date_to: e.target.value || undefined })
                 }
                 aria-label="End date"
-                className="min-w-0 w-full rounded border border-gray-600 bg-gray-700 px-2 py-1.5 text-xs text-white"
+                className="min-w-0 w-full rounded-lg border border-ocean-border bg-ocean-panel px-2.5 py-1.5 text-xs text-white focus:border-ocean-cyan"
               />
             </div>
           </div>
 
           {/* Severity */}
           <div className="mb-3">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
+            <h4 className="text-[11px] font-semibold uppercase tracking-widest text-ocean-cyan/80 mb-2">
               Severity
             </h4>
             <select
@@ -133,7 +133,7 @@ export default function MapFilters({ filters, onFilterChange }) {
               onChange={(e) =>
                 onFilterChange({ ...filters, severity: e.target.value || undefined })
               }
-              className="bg-gray-700 text-white text-xs rounded px-2 py-1 w-full border border-gray-600"
+              className="bg-ocean-panel text-white text-xs rounded-lg px-2.5 py-1.5 w-full border border-ocean-border focus:border-ocean-cyan"
             >
               <option value="">All severities</option>
               {SEVERITY_OPTIONS.map((opt) => (
@@ -146,7 +146,7 @@ export default function MapFilters({ filters, onFilterChange }) {
 
           {/* Activity */}
           <div className="mb-3">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
+            <h4 className="text-[11px] font-semibold uppercase tracking-widest text-ocean-cyan/80 mb-2">
               Activity
             </h4>
             <select
@@ -154,7 +154,7 @@ export default function MapFilters({ filters, onFilterChange }) {
               onChange={(e) =>
                 onFilterChange({ ...filters, activity: e.target.value || undefined })
               }
-              className="bg-gray-700 text-white text-xs rounded px-2 py-1 w-full border border-gray-600"
+              className="bg-ocean-panel text-white text-xs rounded-lg px-2.5 py-1.5 w-full border border-ocean-border focus:border-ocean-cyan"
             >
               <option value="">All activities</option>
               {ACTIVITY_OPTIONS.map((act) => (
@@ -169,7 +169,7 @@ export default function MapFilters({ filters, onFilterChange }) {
           <button
             type="button"
             onClick={() => onFilterChange({ date_from: `${new Date().getFullYear()}-01-01` })}
-            className="w-full rounded border border-gray-700 py-2 text-center text-xs text-gray-400 hover:border-gray-600 hover:text-white"
+            className="w-full rounded-lg border border-ocean-border bg-ocean-panel/60 py-2 text-center text-xs font-medium text-slate-300 transition-colors hover:border-ocean-cyan/60 hover:bg-ocean-elevated hover:text-white"
           >
             Reset to this year
           </button>
