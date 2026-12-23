@@ -1,22 +1,43 @@
 import { CLASSIFICATION_COLORS, CLASSIFICATION_LABELS } from "../../utils/constants";
 
+const HOLLOW_TYPES = new Set(["sighting", "near_miss"]);
+
 function LegendContents() {
   return (
     <>
-      <div className="space-y-1">
-        {Object.entries(CLASSIFICATION_COLORS).map(([key, color]) => (
-          <div key={key} className="flex items-center gap-2 text-xs">
-            <span
-              className="h-3 w-3 flex-shrink-0 rounded-full border border-gray-600"
-              style={{ backgroundColor: color }}
-            />
-            <span>{CLASSIFICATION_LABELS[key]}</span>
-          </div>
-        ))}
+      <div className="space-y-1.5">
+        {Object.entries(CLASSIFICATION_COLORS).map(([key, color]) => {
+          const isHollow = HOLLOW_TYPES.has(key);
+          return (
+            <div key={key} className="flex items-center gap-2 text-xs text-slate-200">
+              {isHollow ? (
+                <span
+                  className="h-3 w-3 flex-shrink-0 rounded-full border-2"
+                  style={{
+                    borderColor: color,
+                    backgroundColor: `${color}28`,
+                  }}
+                />
+              ) : (
+                <span
+                  className="h-2.5 w-2.5 flex-shrink-0 rounded-full border border-white/80"
+                  style={{
+                    backgroundColor: color,
+                    boxShadow: `0 0 6px ${color}`,
+                  }}
+                />
+              )}
+              <span>{CLASSIFICATION_LABELS[key]}</span>
+            </div>
+          );
+        })}
       </div>
-      <div className="mt-2 flex items-center gap-2 border-t border-ocean-border pt-2 text-xs text-slate-300">
-        <span className="h-3 w-3 flex-shrink-0 rounded-full border-2 border-ocean-abyss bg-[#e74c3c]" />
-        <span>Fatal (bold ring)</span>
+      <div className="mt-2.5 flex items-center gap-2 border-t border-ocean-border pt-2.5 text-xs text-slate-200">
+        <span className="relative flex h-3.5 w-3.5 flex-shrink-0 items-center justify-center">
+          <span className="absolute h-3.5 w-3.5 rounded-full border border-[#e74c3c]/80" />
+          <span className="h-2 w-2 rounded-full border border-white bg-[#e74c3c]" />
+        </span>
+        <span>Fatal (pulsing sonar)</span>
       </div>
     </>
   );
