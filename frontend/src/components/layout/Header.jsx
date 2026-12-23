@@ -145,7 +145,7 @@ export default function Header() {
       {menuOpen && (
         <nav
           id="mobile-navigation"
-          className="absolute inset-x-0 top-full grid grid-cols-2 gap-1.5 border-b border-ocean-border bg-ocean-abyss/98 p-3 shadow-2xl backdrop-blur-md md:hidden"
+          className="absolute inset-x-0 top-full grid grid-cols-2 gap-1.5 border-b border-ocean-border bg-ocean-abyss/95 p-3 shadow-2xl backdrop-blur-md md:hidden"
           aria-label="Mobile navigation"
         >
           {links}

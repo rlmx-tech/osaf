@@ -39,7 +39,7 @@ export default function MapFilters({ filters, onFilterChange }) {
       </button>
 
       {expanded && (
-        <div className="mt-1.5 max-h-[calc(100dvh-8.5rem)] overflow-y-auto overflow-x-hidden rounded-xl border border-ocean-border bg-ocean-abyss/92 p-3.5 text-white shadow-2xl backdrop-blur-md">
+        <div className="mt-1.5 max-h-[calc(100dvh-8.5rem)] overflow-y-auto overflow-x-hidden rounded-xl border border-ocean-border bg-ocean-abyss/95 p-3.5 text-white shadow-2xl backdrop-blur-md">
           {/* Classification */}
           <div className="mb-3">
             <h4 className="text-[11px] font-semibold uppercase tracking-widest text-ocean-cyan/80 mb-2">

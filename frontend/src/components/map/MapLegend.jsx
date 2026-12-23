@@ -25,14 +25,14 @@ function LegendContents() {
 export default function MapLegend() {
   return (
     <>
-      <div className="absolute bottom-6 right-4 z-[1000] hidden rounded-xl border border-ocean-border bg-ocean-abyss/92 p-3.5 text-white shadow-2xl backdrop-blur-md md:block">
+      <div className="absolute bottom-6 right-4 z-[1000] hidden rounded-xl border border-ocean-border bg-ocean-abyss/95 p-3.5 text-white shadow-2xl backdrop-blur-md md:block">
         <h4 className="mb-2 text-[11px] font-semibold uppercase tracking-widest text-ocean-cyan/80">
           Classification
         </h4>
         <LegendContents />
       </div>
 
-      <details className="group absolute bottom-5 right-3 z-[1000] rounded-xl border border-ocean-border bg-ocean-abyss/92 text-white shadow-2xl backdrop-blur-md md:hidden">
+      <details className="group absolute bottom-5 right-3 z-[1000] rounded-xl border border-ocean-border bg-ocean-abyss/95 text-white shadow-2xl backdrop-blur-md md:hidden">
         <summary className="cursor-pointer list-none px-3.5 py-2 text-xs font-semibold marker:hidden">
           <span className="group-open:hidden">Legend</span>
           <span className="hidden group-open:inline">Hide legend</span>
